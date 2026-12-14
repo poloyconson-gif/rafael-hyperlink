@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAFAEL // Hyperlink Shortener</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #050507;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 35% 70%, rgba(255,255,255,0.3) 50%, transparent 100%),
+        radial-gradient(1px 1px at 65% 25%, rgba(255,255,255,0.4) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 85% 60%, rgba(255,255,255,0.35) 50%, transparent 100%),
+        radial-gradient(1px 1px at 50% 85%, rgba(255,255,255,0.25) 50%, transparent 100%),
+        radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.3) 50%, transparent 100%),
+        radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.4) 50%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-box {
+      width: 84px;
+      height: 84px;
+      background: #0d0d11;
+      border: 1px solid #24242c;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(217, 4, 4, 0.22);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      letter-spacing: 2.5px;
+      color: #7c7c8a;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .card {
+      width: 100%;
+      background: rgba(13, 13, 17, 0.92);
+      border: 1px solid #1f1f27;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .step-group {
+      margin-bottom: 24px;
+    }
+
+    .step-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      background: #181820;
+      border: 1px solid #2b2b36;
+      color: #b4b4c4;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .step-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #d4d4df;
+      text-transform: uppercase;
+    }
+
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .engine-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .engine-card {
+      background: #0a0a0e;
+      border: 1px solid #22222b;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .engine-card:hover {
+      border-color: #3f3f4e;
+    }
+
+    .engine-card.active {
+      border-color: #d90404;
+      background: #12090b;
+      box-shadow: 0 0 20px rgba(217, 4, 4, 0.12);
+    }
+
+    .engine-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .engine-icon {
+      font-size: 0.9rem;
+      color: #e4e4ec;
+    }
+
+    .engine-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #17171f;
+      border: 1px solid #2a2a35;
+      color: #8f8fa0;
+    }
+
+    .engine-card.active .engine-tag {
+      border-color: rgba(217, 4, 4, 0.45);
+      color: #ff4d4d;
+    }
+
+    .engine-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .engine-desc {
+      font-size: 0.72rem;
+      color: #6f6f7e;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: #0a0a0e;
+      border: 1px solid #22222b;
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: #d90404;
+    }
+
+    input::placeholder {
+      color: #4f4f5c;
+    }
+
+    .btn-shorten {
+      width: 100%;
+      background: #d90404;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-shorten:hover {
+      background: #b80303;
+    }
+
+    .btn-shorten:active {
+      transform: scale(0.99);
+    }
+
+    .btn-shorten:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      background: #0a0a0e;
+      border: 1px solid #282834;
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-box.show {
+      display: flex;
+    }
+
+    .result-link {
+      color: #4ade80;
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .btn-copy {
+      background: #1c1c24;
+      border: 1px solid #2e2e3a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      background: #272732;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #ff5c5c;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="logo-box">
+      <img src="https://i.postimg.cc/05zXDnQd/image-bb9587db.jpg" alt="RAFAEL Logo" />
+    </div>
+
+    <h1>RAFAEL</h1>
+    <p class="subtitle">SHORTEN ANY LINK INSTANTLY // MULTI-ENGINE API</p>
+
+    <div class="card">
+      <div class="step-group">
+        <div class="step-header">
+          <span class="step-badge">01</span>
+          <span class="step-title">CHOOSE SHORTENER ENGINE</span>
+        </div>
+        <div class="engine-grid">
+          <div class="engine-card active" data-engine="clck" onclick="selectEngine('clck', this)">
+            <div class="engine-top">
+              <span class="engine-icon">🌐</span>
+              <span class="engine-tag">YANDEX</span>
+            </div>
+            <div class="engine-name">Clck.ru</div>
+            <div class="engine-desc">Yandex Infrastructure // Fast</div>
+          </div>
+
+          <div class="engine-card" data-engine="isgd" onclick="selectEngine('isgd', this)">
+            <div class="engine-top">
+              <span class="engine-icon">★</span>
+              <span class="engine-tag">OFFICIAL</span>
+            </div>
+            <div class="engine-name">is.gd</div>
+            <div class="engine-desc">Classic API // Permanent</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-group">
+        <div class="step-header">
+          <span class="step-badge">02</span>
+          <span class="step-title">SELECT LINK TYPE</span>
+        </div>
+        <select id="linkType" onchange="updatePlaceholder()">
+          <option value="ps">Private Server</option>
+          <option value="profile">Profile</option>
+          <option value="group">Group</option>
+          <option value="game">Game</option>
+        </select>
+      </div>
+
+      <div class="step-group">
+        <div class="step-header">
+          <span class="step-badge">03</span>
+          <span class="step-title">ENTER YOUR LINK</span>
+        </div>
+        <input type="text" id="urlInput" placeholder="https://roblox.com..." />
+      </div>
+
+      <div class="step-group">
+        <div class="step-header">
+          <span class="step-badge">04</span>
+          <span class="step-title">SHORTEN LINK</span>
+        </div>
+        <button class="btn-shorten" id="shortenBtn" onclick="shortenLink()">Shorten Link</button>
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="result-box" id="resultBox">
+          <a href="#" target="_blank" class="result-link" id="resultLink"></a>
+          <button class="btn-copy" id="copyBtn" onclick="copyResult()">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedEngine = 'clck';
+
+    function selectEngine(engine, el) {
+      selectedEngine = engine;
+      document.querySelectorAll('.engine-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function updatePlaceholder() {
+      const type = document.getElementById('linkType').value;
+      const input = document.getElementById('urlInput');
+      const placeholders = {
+        ps: 'https://roblox.com...',
+        profile: 'https://roblox.com',
+        group: 'https://roblox.com...',
+        game: 'https://roblox.com...'
+      };
+      input.placeholder = placeholders[type] || 'https://...';
+    }
+
+    async function shortenLink() {      const rawUrl = document.getElementById('urlInput').value.trim();
+      const btn = document.getElementById('shortenBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      const resultBox = document.getElementById('resultBox');
+      const resultLink = document.getElementById('resultLink');
+
+      statusMsg.classList.remove('show');
+      resultBox.classList.remove('show');
+
+      if (!rawUrl || !rawUrl.startsWith('http')) {
+        statusMsg.textContent = 'Please enter a valid URL starting with https://';
+        statusMsg.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Shortening...';
+
+      try {
+        let shortUrl = '';
+        const endpoint = selectedEngine === 'clck'
+          ? 'https://clck.ru/--?url=' + encodeURIComponent(rawUrl)
+          : 'https://is.gd/create.php?format=simple&url=' + encodeURIComponent(rawUrl);
+
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('API error');
+        shortUrl = (await res.text()).trim();
+
+        if (!shortUrl.startsWith('http')) {
+          throw new Error(shortUrl || 'Failed to shorten URL');
+        }
+
+        resultLink.href = shortUrl;
+        resultLink.textContent = shortUrl;
+        resultBox.classList.add('show');
+      } catch (err) {
+        statusMsg.textContent = 'Could not shorten link right now. Try switching engine or check your link.';
+        statusMsg.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Shorten Link';
+      }
+    }
+
+    function copyResult() {
+      const text = document.getElementById('resultLink').textContent;
+      const copyBtn = document.getElementById('copyBtn');
+      navigator.clipboard.writeText(text);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
+
